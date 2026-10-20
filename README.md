@@ -143,6 +143,13 @@ committed file.
 # Real run against your tenant
 .venv\Scripts\cxone-pci-report --config report_config.json --verbose
 
+# Include every project of a CxOne application, resolved by name; the
+# application name is a CLI flag, not a config key
+.venv\Scripts\cxone-pci-report --config report_config.json --application "My App"
+
+# Restrict the scope above to main (protected) branch scans
+.venv\Scripts\cxone-pci-report --config report_config.json --application "My App" --main-branch-only
+
 # Offline demo (sample) report from synthetic data — no credentials
 # needed; the PDF lands at out\demo_report.pdf unless --output is given
 .venv\Scripts\cxone-pci-report --demo
@@ -153,6 +160,11 @@ committed file.
 # Or as a module
 .venv\Scripts\python -m cxone_pci_report --demo
 ```
+
+`--application` resolves the CxOne application name via the applications
+API and adds every project of that application to the scope; `--config` is
+still required for report metadata and the config's `projects` list may be
+empty. The flag is mutually exclusive with `--demo`.
 
 ## Configuration
 
