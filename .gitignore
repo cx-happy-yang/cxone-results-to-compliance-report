@@ -7,3 +7,6 @@ out/
 *.spec
 build/
 dist/
+
+# Credentials
+.env

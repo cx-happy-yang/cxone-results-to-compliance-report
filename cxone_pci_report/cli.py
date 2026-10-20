@@ -3,6 +3,7 @@
 import argparse
 import logging
 import sys
+from pathlib import Path
 
 import httpx
 
@@ -19,6 +20,25 @@ log = logging.getLogger(__name__)
 
 class ToolError(Exception):
     """Fatal pipeline error; main() prints it and exits 1."""
+
+
+def load_env() -> None:
+    """Load a project-local .env file before the SDK reads its settings.
+
+    CheckmarxPythonSDK reads ``cxone_*`` environment variables directly;
+    this just publishes a git-ignored ``.env`` from the working directory
+    into the environment first. Variables already set in the environment
+    win over .env values (``override=False``). A missing python-dotenv
+    install is tolerated so offline demo runs never depend on it.
+    """
+    env_path = Path.cwd() / ".env"
+    if not env_path.is_file():
+        return
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv(dotenv_path=env_path, override=False)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -250,6 +270,7 @@ def run(cfg, demo: bool = False) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env()
     args = build_arg_parser().parse_args(argv)
 
     logging.basicConfig(

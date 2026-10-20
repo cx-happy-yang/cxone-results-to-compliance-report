@@ -11,6 +11,7 @@ requires-python = ">=3.14"
 license = { text = "MIT" }
 dependencies = [
     "checkmarxpythonsdk==1.9.1",
+    "python-dotenv>=1.0",
     "reportlab>=4.4,<6",
 ]
 

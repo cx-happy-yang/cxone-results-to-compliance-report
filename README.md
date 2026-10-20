@@ -89,29 +89,53 @@ git push origin v0.1.1
 
 ## Authentication (delegated to the SDK)
 
-The tool uses the standard CheckmarxPythonSDK configuration; it does not
-handle credentials itself. In precedence order the SDK reads:
+The tool does not handle credentials itself — authentication is delegated
+to CheckmarxPythonSDK, which reads its settings from (highest precedence
+first):
 
-1. CLI option `--checkmarx_config_path` (passed through by the SDK)
-2. Environment variable `checkmarx_config_path` (path to a config file)
-3. `~/.Checkmarx/config.ini` with a `[CxOne]` section
-4. `cxone_*` environment variables (`cxone_server`, `cxone_tenant_name`,
-   `cxone_refresh_token`, …)
+1. `--cxone_*` CLI options (e.g. `--cxone_refresh_token`)
+2. `cxone_*` environment variables (`cxone_tenant_name`,
+   `cxone_refresh_token`, …; UPPERCASE names also work)
+3. `~/.Checkmarx/config.ini` (`[CxOne]` section) or a config file named by
+   the `checkmarx_config_path` env var / `--checkmarx_config_path` option
+4. SDK defaults (`server = https://ast.checkmarx.net`,
+   `access_control_url = https://iam.checkmarx.net`, `grant_type =
+   refresh_token`, `client_id = ast-app`)
 
-Example `~/.Checkmarx/config.ini`:
+### .env file (recommended)
+
+Put a `.env` file in the directory you run the command from — the CLI and
+the MCP server load it automatically (it is git-ignored; copy
+[`.env.example`](.env.example) to start):
 
 ```ini
-[CxOne]
-access_control_url = https://iam.checkmarx.net
-server = https://ast.checkmarx.net
-tenant_name = your-tenant-name
-grant_type = refresh_token
-client_id = ast-app
-refresh_token = your-api-key
+cxone_tenant_name = your-tenant-name
+cxone_refresh_token = your-api-key
 ```
 
-(For `client_credentials` grant, configure a client with roles such as
-`ast-scanner` / `ast-viewer` instead.)
+For the `client_credentials` grant (client needs roles such as
+`ast-scanner` / `ast-viewer`):
+
+```ini
+cxone_grant_type = client_credentials
+cxone_client_id = your-client-id
+cxone_client_secret = your-client-secret
+```
+
+### Environment variables
+
+Alternatively set the variables directly — in PowerShell, for the current
+session:
+
+```powershell
+$env:cxone_tenant_name = "your-tenant-name"
+$env:cxone_refresh_token = "your-api-key"
+.venv\Scripts\cxone-pci-report --config report_config.json
+```
+
+Variables already present in the environment take precedence over `.env`
+values, and credentials never belong in `report_config.json` or any
+committed file.
 
 ## Usage
 
@@ -119,7 +143,8 @@ refresh_token = your-api-key
 # Real run against your tenant
 .venv\Scripts\cxone-pci-report --config report_config.json --verbose
 
-# Offline demo report from synthetic data
+# Offline demo (sample) report from synthetic data — no credentials
+# needed; the PDF lands at out\demo_report.pdf unless --output is given
 .venv\Scripts\cxone-pci-report --demo
 
 # Override the output path and use a different config
@@ -186,8 +211,8 @@ python -m venv .venv
 ```
 
 The server runs with the credentials of the host it runs on, so install it
-on the machine that has your CxOne SDK configuration (see
-[Authentication](#authentication-delegated-to-the-sdk)).
+on the machine where your CxOne credentials are set up — `.env` file or
+SDK configuration (see [Authentication](#authentication-delegated-to-the-sdk)).
 
 ### Step 2 — Connect your MCP client
 

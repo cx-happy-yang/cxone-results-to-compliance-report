@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urljoin
 
-from .cli import ToolError, run
+from .cli import ToolError, load_env, run
 from .config import ConfigError, load_config
 from .demo.demo_config import build_demo_config
 
@@ -217,6 +217,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env()
     args = build_arg_parser().parse_args(argv)
     server = create_server()
     if args.http:
