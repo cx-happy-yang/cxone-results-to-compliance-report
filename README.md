@@ -56,7 +56,7 @@ Vera — no extra font packages needed.
 ### Prebuilt binaries
 
 Self-contained executables (no Python required) are attached to every
-[GitHub Release](https://github.com/cx-happy-yang/cxone_results_to_compliance_report/releases):
+[GitHub Release](https://github.com/cx-happy-yang/cxone-results-to-compliance-report/releases):
 
 | Platform                | Binary |
 | ----------------------- | ------ |
